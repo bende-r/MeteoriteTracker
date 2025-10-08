@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-MeteoriteTracker.DataCollector-ded3d215-d8a3-44a0-8c20-7bb44c3fdb21</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MeteoriteTracker.Infrastructure\MeteoriteTracker.Infrastructure.csproj" />
+    <ProjectReference Include="..\MeteoriteTracker.ServiceDefaults\MeteoriteTracker.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>
