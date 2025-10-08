@@ -6,22 +6,16 @@ namespace MeteoriteTracker.Domain.Entities;
 public class Meteorite
 {
     public long Id { get; private set; }
-
-    public required string Name { get; set; }
-
-    public required NameType NameType { get; set; }
-
-    public required string RecClass { get; set; }
-
+    public string Name { get; set; }
+    public NameType NameType { get; set; }
+    public string RecClass { get; set; }
     public decimal? Mass { get; set; }
-
-    public required FallStatus Fall { get; set; }
-
+    public FallStatus Fall { get; set; }
     public int? Year { get; set; }
-
     public Geolocation Geolocation { get; set; }
 
-    private Meteorite() { }
+    private Meteorite()
+    { }
 
     public Meteorite(
         long id,

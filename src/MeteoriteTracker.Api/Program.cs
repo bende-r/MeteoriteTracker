@@ -1,4 +1,4 @@
-using MeteoriteTracker.Infrastructure;
+using MeteoriteTracker.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -10,7 +10,6 @@ builder.Services.AddDbContext<MeteoriteDbContext>(options =>
 });
 
 var app = builder.Build();
-
 
 if (app.Environment.IsDevelopment())
 {
