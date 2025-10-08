@@ -24,7 +24,7 @@ public class ApiClient : IApiClient
     {
         _httpClient = httpClient;
         _logger = logger;
-        _options = options.Value; 
+        _options = options.Value;
     }
 
     public async Task<IReadOnlyCollection<MeteoriteResponse>?> FetchAllAsync(CancellationToken cancellationToken)

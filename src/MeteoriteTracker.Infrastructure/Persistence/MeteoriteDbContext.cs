@@ -8,7 +8,9 @@ namespace MeteoriteTracker.Infrastructure.Persistence
 {
     public class MeteoriteDbContext : DbContext
     {
-        public MeteoriteDbContext(DbContextOptions<MeteoriteDbContext> options) : base(options) { }
+        public MeteoriteDbContext(DbContextOptions<MeteoriteDbContext> options) : base(options)
+        {
+        }
 
         public DbSet<Meteorite> Meteorites => Set<Meteorite>();
 

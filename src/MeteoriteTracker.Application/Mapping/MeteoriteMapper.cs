@@ -1,64 +1,107 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Globalization;
 
 using MeteoriteTracker.Application.Interfaces;
 using MeteoriteTracker.Application.Models;
 using MeteoriteTracker.Domain.Entities;
-using Microsoft.Extensions.Logging;
 using MeteoriteTracker.Domain.ValueObjects;
 
-namespace MeteoriteTracker.Application.Mapping
-{
-    public class MeteoriteMapper : IMeteoriteMapper
-    {
-        private readonly IEnumParserUtility _enumParser;
-        private readonly ILogger<MeteoriteMapper> _logger;
+using Microsoft.Extensions.Logging;
 
-        public MeteoriteMapper(IEnumParserUtility enumParser, ILogger<MeteoriteMapper> logger)
+namespace MeteoriteTracker.Application.Mapping;
+
+public class MeteoriteMapper : IMeteoriteMapper
+{
+    private readonly IEnumParserUtility _enumParser;
+    private readonly ILogger<MeteoriteMapper> _logger;
+
+    public MeteoriteMapper(IEnumParserUtility enumParser, ILogger<MeteoriteMapper> logger)
+    {
+        _enumParser = enumParser;
+        _logger = logger;
+    }
+
+    public IEnumerable<Meteorite> Map(IEnumerable<MeteoriteResponse> source)
+    {
+        foreach (var raw in source)
         {
-            _enumParser = enumParser;
-            _logger = logger;
+            if (TryMapSingle(raw, out var meteorite))
+            {
+                yield return meteorite!;
+            }
+        }
+    }
+
+    private bool TryMapSingle(MeteoriteResponse raw, out Meteorite? meteorite)
+    {
+        meteorite = null;
+
+        if (!long.TryParse(raw.Id, out var id))
+        {
+            _logger.LogWarning("Не удалось распарсить ID '{RawId}'. Запись пропущена.", raw.Id);
+            return false;
         }
 
-        public IEnumerable<Meteorite> Map(IEnumerable<MeteoriteResponse> source)
+        try
         {
-            foreach (var raw in source)
+            if (string.IsNullOrWhiteSpace(raw.Name))
             {
-                try
+                _logger.LogWarning("Пустое имя для записи с ID '{Id}'. Запись пропущена.", id);
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(raw.RecClass))
+            {
+                _logger.LogWarning("Пустой RecClass для записи с ID '{Id}'. Запись пропущена.", id);
+                return false;
+            }
+
+            decimal? mass = null;
+            if (decimal.TryParse(raw.Mass, CultureInfo.InvariantCulture, out var parsedMass))
+            {
+                if (parsedMass < 0)
                 {
-                    if (!long.TryParse(raw.Id, out var id))
-                    {
-                        _logger.LogWarning("Не удалось распарсить ID '{Id}'. Запись пропущена.", raw.Id);
-                        continue;
-                    }
-
-                    decimal? mass = decimal.TryParse(raw.Mass, CultureInfo.InvariantCulture, out var m) ? m : null;
-                    int? year = int.TryParse(raw.Year?.AsSpan(0, 4), out var y) ? y : null;
-                    decimal? reclat = decimal.TryParse(raw.Reclat, CultureInfo.InvariantCulture, out var lat) ? lat : null;
-                    decimal? reclong = decimal.TryParse(raw.Reclong, CultureInfo.InvariantCulture, out var lon) ? lon : null;
-
-                    var meteorite = new Meteorite(
-                        id: id,
-                        name: raw.Name,
-                        nameType: _enumParser.Parse<Domain.Enums.NameType>(raw.NameType),
-                        recClass: raw.RecClass,
-                        mass: mass,
-                        fall: _enumParser.Parse<Domain.Enums.FallStatus>(raw.Fall),
-                        year: year,
-                        geolocation: new Geolocation(reclat, reclong)
-                    );
-
-                    yield return meteorite;
+                    _logger.LogWarning("Отрицательная масса ({MassValue}) для ID '{Id}'. Масса будет проигнорирована (установлена в null).", parsedMass, id);
                 }
-                catch (Exception ex)
+                else
                 {
-                    _logger.LogError(ex, "Ошибка при маппинге записи с ID '{Id}'. Запись пропущена.", raw.Id);
+                    mass = parsedMass;
                 }
             }
+
+            int? year = null;
+            if (raw.Year != null && raw.Year.Length >= 4 && int.TryParse(raw.Year.AsSpan(0, 4), out var parsedYear))
+            {
+                if (parsedYear > DateTime.UtcNow.Year)
+                {
+                    _logger.LogWarning("Год из будущего ({YearValue}) для ID '{Id}'. Год будет проигнорирован (установлен в null).", parsedYear, id);
+                }
+                else
+                {
+                    year = parsedYear;
+                }
+            }
+
+            decimal? reclat = decimal.TryParse(raw.Reclat, CultureInfo.InvariantCulture, out var lat) ? lat : null;
+            decimal? reclong = decimal.TryParse(raw.Reclong, CultureInfo.InvariantCulture, out var lon) ? lon : null;
+
+            var geolocation = new Geolocation(reclat, reclong);
+
+            meteorite = new Meteorite(
+                id: id,
+                name: raw.Name,
+                nameType: _enumParser.Parse<Domain.Enums.NameType>(raw.NameType),
+                recClass: raw.RecClass,
+                mass: mass,
+                fall: _enumParser.Parse<Domain.Enums.FallStatus>(raw.Fall),
+                year: year,
+                geolocation: geolocation
+            );
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Критическая ошибка при маппинге записи с ID '{RawId}'. Запись пропущена.", raw.Id);
+            return false;
         }
     }
 }
