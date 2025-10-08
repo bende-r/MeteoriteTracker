@@ -1,4 +1,4 @@
-using MeteoriteTracker.Infrastructure;
+using MeteoriteTracker.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
 

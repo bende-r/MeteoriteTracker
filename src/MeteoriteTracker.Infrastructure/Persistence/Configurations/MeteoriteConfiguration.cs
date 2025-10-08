@@ -4,7 +4,7 @@ using MeteoriteTracker.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace MeteoriteTracker.Infrastructure.Configurations;
+namespace MeteoriteTracker.Infrastructure.Persistence.Configurations;
 
 public class MeteoriteConfiguration : IEntityTypeConfiguration<Meteorite>
 {

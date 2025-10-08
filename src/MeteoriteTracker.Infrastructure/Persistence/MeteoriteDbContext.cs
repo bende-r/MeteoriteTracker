@@ -4,8 +4,7 @@ using MeteoriteTracker.Domain.Entities;
 
 using Microsoft.EntityFrameworkCore;
 
-
-namespace MeteoriteTracker.Infrastructure
+namespace MeteoriteTracker.Infrastructure.Persistence
 {
     public class MeteoriteDbContext : DbContext
     {
