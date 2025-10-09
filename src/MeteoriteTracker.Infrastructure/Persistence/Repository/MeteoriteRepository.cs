@@ -41,5 +41,10 @@ namespace MeteoriteTracker.Infrastructure.Persistence.Repository
 
             await _context.BulkInsertOrUpdateOrDeleteAsync(meteorites, bulkConfig, cancellationToken: cancellationToken);
         }
+
+        public IQueryable<Meteorite> AsQueryable()
+        {
+            return _context.Meteorites.AsNoTracking();
+        }
     }
 }
