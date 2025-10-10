@@ -1,14 +1,13 @@
-﻿using MediatR;
+﻿using System.Text.Json;
 
-using MeteoriteTracker.Application.Constants;
+using MediatR;
+
 using MeteoriteTracker.Application.Interfaces;
 using MeteoriteTracker.Application.Models.Meteorites;
 using MeteoriteTracker.Application.Models.Shared;
 using MeteoriteTracker.Domain.Interfaces;
 
 using Microsoft.EntityFrameworkCore;
-
-using System.Text.Json;
 
 namespace MeteoriteTracker.Application.Features.Meteorites.Queries.GetGroupedByYear;
 
@@ -35,11 +34,11 @@ public class GetGroupedByYearQueryHandler : IRequestHandler<GetGroupedByYearQuer
 
         var query = _meteoriteRepository.AsQueryable();
 
-                if (request.YearFrom.HasValue) query = query.Where(m => m.Year >= request.YearFrom.Value);
+        if (request.YearFrom.HasValue) query = query.Where(m => m.Year >= request.YearFrom.Value);
         if (request.YearTo.HasValue) query = query.Where(m => m.Year <= request.YearTo.Value);
         if (!string.IsNullOrWhiteSpace(request.RecClass)) query = query.Where(m => m.RecClass == request.RecClass);
 
-                var groupedQuery = query
+        var groupedQuery = query
             .Where(m => m.Year.HasValue)
             .GroupBy(m => m.Year.Value)
             .Select(g => new
@@ -49,10 +48,17 @@ public class GetGroupedByYearQueryHandler : IRequestHandler<GetGroupedByYearQuer
                 TotalMass = g.Sum(m => m.Mass ?? 0)
             });
 
-                var totalCount = await groupedQuery.CountAsync(cancellationToken);
+        var totalCount = await groupedQuery.CountAsync(cancellationToken);
 
-                var items = await groupedQuery
-            .OrderBy(g => g.Year)             .Skip((request.PageNumber - 1) * request.PageSize)
+        var orderedQuery = request.SortBy?.ToLowerInvariant() switch
+        {
+            "count" => request.SortDescending ? groupedQuery.OrderByDescending(g => g.Count) : groupedQuery.OrderBy(g => g.Count),
+            "totalmass" => request.SortDescending ? groupedQuery.OrderByDescending(g => g.TotalMass) : groupedQuery.OrderBy(g => g.TotalMass),
+            _ => request.SortDescending ? groupedQuery.OrderByDescending(g => g.Year) : groupedQuery.OrderBy(g => g.Year)
+        };
+
+        var items = await orderedQuery
+            .Skip((request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize)
             .Select(g => new GroupedByYearDto(
                 g.Year,

@@ -46,13 +46,13 @@ public class GetMeteoritesQueryHandler : IRequestHandler<GetMeteoritesQuery, Pag
         query = isDescending ? query.OrderByDescending(sortExpression) : query.OrderBy(sortExpression);
 
         var meteorites = await query
-    .Skip((request.PageNumber - 1) * request.PageSize)
-    .Take(request.PageSize)
-    .Select(m => new MeteoriteDto(
-        m.Id, m.Name, m.NameType.ToString(), m.RecClass, m.Mass,
-        m.Fall.ToString(), m.Year, m.Latitude, m.Longitude
-    ))
-    .ToListAsync(cancellationToken);
+            .Skip((request.PageNumber - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .Select(m => new MeteoriteDto(
+                m.Id, m.Name, m.NameType.ToString(), m.RecClass, m.Mass,
+                m.Fall.ToString(), m.Year, m.Latitude, m.Longitude
+            ))
+            .ToListAsync(cancellationToken);
 
         var pagedResult = new PagedResult<MeteoriteDto>(meteorites, totalCount, request.PageNumber, request.PageSize);
 
@@ -68,6 +68,7 @@ public class GetMeteoritesQueryHandler : IRequestHandler<GetMeteoritesQuery, Pag
             "year" => m => m.Year ?? 0,
             "mass" => m => m.Mass ?? 0,
             "name" => m => m.Name,
+            "recclass" => m => m.RecClass,
             _ => m => m.Id
         };
 
