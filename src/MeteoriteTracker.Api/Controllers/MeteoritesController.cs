@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MeteoriteTracker.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/meteorites")]
 public class MeteoritesController : ControllerBase
 {
     private readonly IMediator _mediator;

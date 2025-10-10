@@ -15,4 +15,8 @@ var api = builder.AddProject("api",
     .WithReference(cache)
     .WithReference(meteorites);
 
+builder.AddNpmApp("ui", "../../meteorite-tracker-ui")
+       .WithReference(api)
+       .WithEndpoint(targetPort: 5173, scheme: "http", env: "VITE_PORT");
+
 builder.Build().Run();

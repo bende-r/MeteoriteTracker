@@ -31,16 +31,14 @@ namespace MeteoriteTracker.Application.Features.Meteorites.Queries.GetFilterMeta
 
             var query = _meteoriteRepository.AsQueryable();
 
-            var minYearTask = query.Where(m => m.Year.HasValue).MinAsync(m => m.Year.Value, cancellationToken);
-            var maxYearTask = query.Where(m => m.Year.HasValue).MaxAsync(m => m.Year.Value, cancellationToken);
-            var recClassesTask = query.Select(m => m.RecClass).Distinct().OrderBy(c => c).ToListAsync(cancellationToken);
-
-            await Task.WhenAll(minYearTask, maxYearTask, recClassesTask);
+            var minYear = await query.Where(m => m.Year.HasValue).MinAsync(m => m.Year.Value, cancellationToken);
+            var maxYear = await query.Where(m => m.Year.HasValue).MaxAsync(m => m.Year.Value, cancellationToken);
+            var recClasses = await query.Select(m => m.RecClass).Distinct().OrderBy(c => c).ToListAsync(cancellationToken);
 
             var result = new FilterMetadataDto(
-                MinYear: await minYearTask,
-                MaxYear: await maxYearTask,
-                RecClasses: await recClassesTask
+                MinYear: minYear,
+                MaxYear: maxYear,
+                RecClasses: recClasses
             );
 
             await _cache.SetAsync(cacheKey, result, TimeSpan.FromDays(1), cancellationToken);
