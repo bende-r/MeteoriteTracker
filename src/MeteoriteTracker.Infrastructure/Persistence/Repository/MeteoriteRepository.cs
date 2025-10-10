@@ -26,20 +26,33 @@ namespace MeteoriteTracker.Infrastructure.Persistence.Repository
         {
             var bulkConfig = new BulkConfig
             {
-                PropertiesToIncludeOnCompare = [nameof(Meteorite.Id)],
-                PropertiesToIncludeOnUpdate =
-                [
+                PropertiesToIncludeOnCompare = new List<string> { nameof(Meteorite.Id) },
+                PropertiesToIncludeOnUpdate = new List<string>
+                {
                     nameof(Meteorite.Name),
-                nameof(Meteorite.NameType),
-                nameof(Meteorite.RecClass),
-                nameof(Meteorite.Mass),
-                nameof(Meteorite.Fall),
-                nameof(Meteorite.Year),
-                nameof(Meteorite.Geolocation)
-                ]
+                    nameof(Meteorite.NameType),
+                    nameof(Meteorite.RecClass),
+                    nameof(Meteorite.Mass),
+                    nameof(Meteorite.Fall),
+                    nameof(Meteorite.Year),
+                    nameof(Meteorite.Latitude),
+                    nameof(Meteorite.Longitude)
+                }
             };
 
-            await _context.BulkInsertOrUpdateOrDeleteAsync(meteorites, bulkConfig, cancellationToken: cancellationToken);
+            var existingIds = await _context.Meteorites
+                .Select(m => m.Id)
+                .ToListAsync(cancellationToken);
+
+            await _context.BulkInsertOrUpdateAsync(meteorites, bulkConfig, cancellationToken: cancellationToken);
+
+            var idsToDelete = existingIds.Except(meteorites.Select(m => m.Id)).ToList();
+            if (idsToDelete.Any())
+            {
+                var toDelete = _context.Meteorites.Where(m => idsToDelete.Contains(m.Id));
+                _context.Meteorites.RemoveRange(toDelete);
+                await _context.SaveChangesAsync(cancellationToken);
+            }
         }
 
         public IQueryable<Meteorite> AsQueryable()

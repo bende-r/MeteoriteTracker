@@ -2,6 +2,8 @@
 
 using MeteoriteTracker.Application.Features.Meteorites.Queries.GetFilterMetadata;
 using MeteoriteTracker.Application.Features.Meteorites.Queries.GetMeteorites;
+using MeteoriteTracker.Application.Models.Meteorites;
+using MeteoriteTracker.Application.Models.Shared;
 
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,7 +18,7 @@ public class MeteoritesController : ControllerBase
     public MeteoritesController(IMediator mediator) => _mediator = mediator;
 
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PagedResult<MeteoriteDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetMeteorites([FromQuery] GetMeteoritesQuery query)
     {

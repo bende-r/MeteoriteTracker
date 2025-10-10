@@ -3,7 +3,6 @@
 using MeteoriteTracker.Application.Interfaces;
 using MeteoriteTracker.Application.Models;
 using MeteoriteTracker.Domain.Entities;
-using MeteoriteTracker.Domain.ValueObjects;
 
 using Microsoft.Extensions.Logging;
 
@@ -83,8 +82,6 @@ public class MeteoriteMapper : IMeteoriteMapper
             decimal? reclat = decimal.TryParse(raw.Reclat, CultureInfo.InvariantCulture, out var lat) ? lat : null;
             decimal? reclong = decimal.TryParse(raw.Reclong, CultureInfo.InvariantCulture, out var lon) ? lon : null;
 
-            var geolocation = new Geolocation(reclat, reclong);
-
             meteorite = new Meteorite(
                 id: id,
                 name: raw.Name,
@@ -93,7 +90,8 @@ public class MeteoriteMapper : IMeteoriteMapper
                 mass: mass,
                 fall: _enumParser.Parse<Domain.Enums.FallStatus>(raw.Fall),
                 year: year,
-                geolocation: geolocation
+                latitude: reclat,
+                longitude: reclong
             );
 
             return true;

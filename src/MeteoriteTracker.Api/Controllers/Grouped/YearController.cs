@@ -1,6 +1,8 @@
 ﻿using MediatR;
 
 using MeteoriteTracker.Application.Features.Meteorites.Queries.GetGroupedByYear;
+using MeteoriteTracker.Application.Models.Meteorites;
+using MeteoriteTracker.Application.Models.Shared;
 
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,7 +17,7 @@ public class YearController : ControllerBase
     public YearController(IMediator mediator) => _mediator = mediator;
 
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PagedResult<GroupedByYearDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetGroupedByYear([FromQuery] GetGroupedByYearQuery query)
     {

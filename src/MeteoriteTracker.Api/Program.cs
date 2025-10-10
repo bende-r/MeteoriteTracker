@@ -1,6 +1,7 @@
 using FluentValidation;
 using FluentValidation.AspNetCore;
 
+using MeteoriteTracker.Api.Middleware;
 using MeteoriteTracker.Application;
 using MeteoriteTracker.Infrastructure.Persistence;
 
@@ -17,6 +18,9 @@ var services = builder.Services;
 
 services.AddApplication();
 services.AddInfrastructure(builder.Configuration);
+
+services.AddExceptionHandler<GlobalExceptionHandler>();
+services.AddProblemDetails();
 
 builder.AddRedisDistributedCache(connectionName: "cache");
 
@@ -41,6 +45,8 @@ services.AddCors(options =>
 });
 builder.Services.AddHostedService<DatabaseInitializer>();
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {

@@ -24,13 +24,14 @@ namespace MeteoriteTracker.DataCollector.Configuration
                     .ForJob(jobKey)
                     .WithIdentity($"{nameof(MeteoriteSyncJob)}-trigger")
                     .WithCronSchedule(quartzOptions.MeteoriteSyncJobCronSchedule)
-                    .StartNow()
                 );
             });
 
             services.AddQuartzHostedService(q => q.WaitForJobsToComplete = true);
 
             services.AddSingleton<IHostedService, QuartzCronUpdater>();
+
+            services.AddHostedService<QuartzStartupJobRunner>();
 
             return services;
         }

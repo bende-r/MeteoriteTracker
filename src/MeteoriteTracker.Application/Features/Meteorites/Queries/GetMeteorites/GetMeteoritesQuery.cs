@@ -1,6 +1,7 @@
 ﻿using MediatR;
 
 using MeteoriteTracker.Application.Models.Meteorites;
+using MeteoriteTracker.Application.Models.Shared;
 
 namespace MeteoriteTracker.Application.Features.Meteorites.Queries.GetMeteorites
 {
@@ -10,6 +11,8 @@ namespace MeteoriteTracker.Application.Features.Meteorites.Queries.GetMeteorites
      string? RecClass,
      string? NameContains,
      string? SortBy,
-     bool SortDescending
- ) : IRequest<IEnumerable<MeteoriteDto>>, IBaseMeteoriteFilterQuery;
+     bool SortDescending,
+     int PageNumber = 1,
+     int PageSize = 20
+ ) : IRequest<PagedResult<MeteoriteDto>>, IBaseMeteoriteFilterQuery;
 }

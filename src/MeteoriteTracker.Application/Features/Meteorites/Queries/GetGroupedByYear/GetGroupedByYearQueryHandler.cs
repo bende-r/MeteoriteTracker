@@ -1,16 +1,18 @@
-﻿using System.Text.Json;
+﻿using MediatR;
 
-using MediatR;
-
+using MeteoriteTracker.Application.Constants;
 using MeteoriteTracker.Application.Interfaces;
 using MeteoriteTracker.Application.Models.Meteorites;
+using MeteoriteTracker.Application.Models.Shared;
 using MeteoriteTracker.Domain.Interfaces;
 
 using Microsoft.EntityFrameworkCore;
 
+using System.Text.Json;
+
 namespace MeteoriteTracker.Application.Features.Meteorites.Queries.GetGroupedByYear;
 
-public class GetGroupedByYearQueryHandler : IRequestHandler<GetGroupedByYearQuery, IEnumerable<GroupedByYearDto>>
+public class GetGroupedByYearQueryHandler : IRequestHandler<GetGroupedByYearQuery, PagedResult<GroupedByYearDto>>
 {
     private readonly IMeteoriteRepository _meteoriteRepository;
     private readonly ICacheService _cache;
@@ -21,11 +23,11 @@ public class GetGroupedByYearQueryHandler : IRequestHandler<GetGroupedByYearQuer
         _cache = cache;
     }
 
-    public async Task<IEnumerable<GroupedByYearDto>> Handle(GetGroupedByYearQuery request, CancellationToken cancellationToken)
+    public async Task<PagedResult<GroupedByYearDto>> Handle(GetGroupedByYearQuery request, CancellationToken cancellationToken)
     {
-        string cacheKey = $"meteorites_grouped_{JsonSerializer.Serialize(request)}";
+        string cacheKey = $"meteorites_grouped_paged_{JsonSerializer.Serialize(request)}";
 
-        var cachedData = await _cache.GetAsync<IEnumerable<GroupedByYearDto>>(cacheKey, cancellationToken);
+        var cachedData = await _cache.GetAsync<PagedResult<GroupedByYearDto>>(cacheKey, cancellationToken);
         if (cachedData != null)
         {
             return cachedData;
@@ -33,14 +35,36 @@ public class GetGroupedByYearQueryHandler : IRequestHandler<GetGroupedByYearQuer
 
         var query = _meteoriteRepository.AsQueryable();
 
-        query = query.ApplyCommonFilters(request);
+                if (request.YearFrom.HasValue) query = query.Where(m => m.Year >= request.YearFrom.Value);
+        if (request.YearTo.HasValue) query = query.Where(m => m.Year <= request.YearTo.Value);
+        if (!string.IsNullOrWhiteSpace(request.RecClass)) query = query.Where(m => m.RecClass == request.RecClass);
 
-        var result = await query
-            .Where(m => m.Year.HasValue).GroupBy(m => m.Year.Value).Select(g => new GroupedByYearDto(g.Key, g.Count(), g.Sum(m => m.Mass ?? 0)))
-            .OrderBy(dto => dto.Year).ToListAsync(cancellationToken);
+                var groupedQuery = query
+            .Where(m => m.Year.HasValue)
+            .GroupBy(m => m.Year.Value)
+            .Select(g => new
+            {
+                Year = g.Key,
+                Count = g.Count(),
+                TotalMass = g.Sum(m => m.Mass ?? 0)
+            });
 
-        await _cache.SetAsync(cacheKey, result, TimeSpan.FromHours(1), cancellationToken);
+                var totalCount = await groupedQuery.CountAsync(cancellationToken);
 
-        return result;
+                var items = await groupedQuery
+            .OrderBy(g => g.Year)             .Skip((request.PageNumber - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .Select(g => new GroupedByYearDto(
+                g.Year,
+                g.Count,
+                g.TotalMass
+            ))
+            .ToListAsync(cancellationToken);
+
+        var pagedResult = new PagedResult<GroupedByYearDto>(items, totalCount, request.PageNumber, request.PageSize);
+
+        await _cache.SetAsync(cacheKey, pagedResult, TimeSpan.FromHours(1), cancellationToken);
+
+        return pagedResult;
     }
 }

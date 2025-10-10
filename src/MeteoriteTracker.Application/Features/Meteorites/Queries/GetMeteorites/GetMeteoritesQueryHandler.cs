@@ -5,6 +5,7 @@ using MediatR;
 
 using MeteoriteTracker.Application.Interfaces;
 using MeteoriteTracker.Application.Models.Meteorites;
+using MeteoriteTracker.Application.Models.Shared;
 using MeteoriteTracker.Domain.Entities;
 using MeteoriteTracker.Domain.Interfaces;
 
@@ -12,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MeteoriteTracker.Application.Features.Meteorites.Queries.GetMeteorites;
 
-public class GetMeteoritesQueryHandler : IRequestHandler<GetMeteoritesQuery, IEnumerable<MeteoriteDto>>
+public class GetMeteoritesQueryHandler : IRequestHandler<GetMeteoritesQuery, PagedResult<MeteoriteDto>>
 {
     private readonly IMeteoriteRepository _meteoriteRepository;
     private readonly ICacheService _cache;
@@ -23,11 +24,11 @@ public class GetMeteoritesQueryHandler : IRequestHandler<GetMeteoritesQuery, IEn
         _cache = cache;
     }
 
-    public async Task<IEnumerable<MeteoriteDto>> Handle(GetMeteoritesQuery request, CancellationToken cancellationToken)
+    public async Task<PagedResult<MeteoriteDto>> Handle(GetMeteoritesQuery request, CancellationToken cancellationToken)
     {
-        string cacheKey = $"meteorites_list_{JsonSerializer.Serialize(request)}";
+        string cacheKey = $"meteorites_list_paged_{JsonSerializer.Serialize(request)}";
 
-        var cachedData = await _cache.GetAsync<IEnumerable<MeteoriteDto>>(cacheKey, cancellationToken);
+        var cachedData = await _cache.GetAsync<PagedResult<MeteoriteDto>>(cacheKey, cancellationToken);
         if (cachedData != null)
         {
             return cachedData;
@@ -39,26 +40,25 @@ public class GetMeteoritesQueryHandler : IRequestHandler<GetMeteoritesQuery, IEn
 
         if (!string.IsNullOrWhiteSpace(request.NameContains)) query = query.Where(m => EF.Functions.ILike(m.Name, $"%{request.NameContains}%"));
 
+        var totalCount = await query.CountAsync(cancellationToken);
+
         var (sortExpression, isDescending) = GetSortExpression(request.SortBy, request.SortDescending);
         query = isDescending ? query.OrderByDescending(sortExpression) : query.OrderBy(sortExpression);
 
         var meteorites = await query
-            .Select(m => new MeteoriteDto(
-                m.Id,
-                m.Name,
-                m.NameType.ToString(),
-                m.RecClass,
-                m.Mass,
-                m.Fall.ToString(),
-                m.Year,
-                m.Geolocation.Latitude,
-                m.Geolocation.Longitude
-            ))
-            .ToListAsync(cancellationToken);
+    .Skip((request.PageNumber - 1) * request.PageSize)
+    .Take(request.PageSize)
+    .Select(m => new MeteoriteDto(
+        m.Id, m.Name, m.NameType.ToString(), m.RecClass, m.Mass,
+        m.Fall.ToString(), m.Year, m.Latitude, m.Longitude
+    ))
+    .ToListAsync(cancellationToken);
 
-        await _cache.SetAsync(cacheKey, meteorites, TimeSpan.FromHours(1), cancellationToken);
+        var pagedResult = new PagedResult<MeteoriteDto>(meteorites, totalCount, request.PageNumber, request.PageSize);
 
-        return meteorites;
+        await _cache.SetAsync(cacheKey, pagedResult, TimeSpan.FromHours(1), cancellationToken);
+
+        return pagedResult;
     }
 
     private static (Expression<Func<Meteorite, object>> sortExpression, bool isDescending) GetSortExpression(string? sortBy, bool sortDescending)
