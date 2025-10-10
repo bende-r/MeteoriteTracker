@@ -8,15 +8,21 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.5.1" />
+    <PackageReference Include="Aspire.StackExchange.Redis" Version="9.5.1" />
+    <PackageReference Include="Aspire.StackExchange.Redis.DistributedCaching" Version="9.5.1" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="9.0.9" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.8" />
     <PackageReference Include="Polly.Extensions.Http" Version="3.0.0" />
 	  <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.1" />
 	  <PackageReference Include="Microsoft.Extensions.Http.Polly" Version="8.0.1" />
     <PackageReference Include="Quartz" Version="3.15.0" />
     <PackageReference Include="Quartz.Extensions.Hosting" Version="3.15.0" />
+    <PackageReference Include="ServiceStack.Redis" Version="8.8.0" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\MeteoriteTracker.Api\MeteoriteTracker.Api.csproj" />
     <ProjectReference Include="..\MeteoriteTracker.Infrastructure\MeteoriteTracker.Infrastructure.csproj" />
     <ProjectReference Include="..\MeteoriteTracker.ServiceDefaults\MeteoriteTracker.ServiceDefaults.csproj" />
   </ItemGroup>

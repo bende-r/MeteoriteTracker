@@ -19,6 +19,7 @@ public class ApiClient : IApiClient
     private readonly ApiOptions _options;
 
     private static string? _lastETag;
+    private static string? _lastModified;
 
     public ApiClient(HttpClient httpClient, ILogger<ApiClient> logger, IOptions<ApiOptions> options)
     {
@@ -35,6 +36,10 @@ public class ApiClient : IApiClient
         {
             request.Headers.IfNoneMatch.Add(new EntityTagHeaderValue(_lastETag));
         }
+        if (_lastModified != null && DateTime.TryParse(_lastModified, out var lastModDate))
+        {
+            request.Headers.IfModifiedSince = lastModDate;
+        }
 
         _logger.LogInformation("Отправка запроса по адресу {Endpoint}...", _options.MeteoriteDataEndpoint);
         var response = await _httpClient.SendAsync(request, cancellationToken);
@@ -47,6 +52,8 @@ public class ApiClient : IApiClient
 
         response.EnsureSuccessStatusCode();
         _lastETag = response.Headers.ETag?.Tag;
+        _lastModified = response.Content.Headers.LastModified?.ToString();
+
         _logger.LogInformation("Получен новый ETag: {ETag}", _lastETag);
 
         var meteorites = await response.Content.ReadFromJsonAsync<IReadOnlyCollection<MeteoriteResponse>>(cancellationToken: cancellationToken);

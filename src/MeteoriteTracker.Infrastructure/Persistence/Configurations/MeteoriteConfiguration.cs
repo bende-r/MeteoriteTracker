@@ -34,11 +34,8 @@ public class MeteoriteConfiguration : IEntityTypeConfiguration<Meteorite>
                 v => (NameType)Enum.Parse(typeof(NameType), v))
             .HasMaxLength(50);
 
-        builder.OwnsOne(m => m.Geolocation, geoBuilder =>
-        {
-            geoBuilder.Property(p => p.Latitude).HasColumnName("Reclat").HasColumnType("decimal(10, 6)");
-            geoBuilder.Property(p => p.Longitude).HasColumnName("Reclong").HasColumnType("decimal(10, 6)");
-        });
+        builder.Property(m => m.Latitude).HasColumnName("Reclat").HasColumnType("decimal(10,6)");
+        builder.Property(m => m.Longitude).HasColumnName("Reclong").HasColumnType("decimal(10,6)");
 
         builder.HasIndex(m => m.Year);
         builder.HasIndex(m => m.RecClass);

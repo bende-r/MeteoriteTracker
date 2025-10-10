@@ -1,4 +1,5 @@
-﻿using MeteoriteTracker.Application.Interfaces;
+﻿using MeteoriteTracker.Application.Constants;
+using MeteoriteTracker.Application.Interfaces;
 
 using Microsoft.Extensions.Logging;
 
@@ -8,16 +9,22 @@ public class DataSyncService : IDataSyncService
 {
     private readonly IApiClient _apiClient;
     private readonly IMeteoriteMapper _mapper;
-    private readonly IMeteoriteBulkRepository _bulkRepository; private readonly ILogger<DataSyncService> _logger;
+    private readonly IMeteoriteBulkRepository _bulkRepository;
+    private readonly ICacheService _cacheService;
+    private readonly ILogger<DataSyncService> _logger;
 
     public DataSyncService(
         IApiClient apiClient,
         IMeteoriteMapper mapper,
-        IMeteoriteBulkRepository bulkRepository, ILogger<DataSyncService> logger)
+        IMeteoriteBulkRepository bulkRepository,
+        ICacheService cacheService,
+        ILogger<DataSyncService> logger)
     {
         _apiClient = apiClient;
         _mapper = mapper;
-        _bulkRepository = bulkRepository; _logger = logger;
+        _bulkRepository = bulkRepository;
+        _cacheService = cacheService;
+        _logger = logger;
     }
 
     public async Task SynchronizeAsync(CancellationToken cancellationToken)
@@ -35,6 +42,10 @@ public class DataSyncService : IDataSyncService
         _logger.LogInformation("Маппинг завершен. {Count} валидных записей готово к синхронизации.", meteoritesToSync.Count);
 
         await _bulkRepository.BulkSynchronizeAsync(meteoritesToSync, cancellationToken);
+
+        _logger.LogInformation("Сбрасываю кэш по тегу '{Tag}'...", CacheKeys.MeteoritesTag);
+        await _cacheService.InvalidateTagAsync(CacheKeys.MeteoritesTag, cancellationToken);
+        _logger.LogInformation("Кэш успешно сброшен.");
 
         _logger.LogInformation("Синхронизация с базой данных успешно завершена.");
     }
