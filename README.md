@@ -8,7 +8,7 @@
 
 ## Бэкенд
 
-- **.NET 8** / C#
+- **.NET 9** / C#
 - **ASP.NET Core** для создания Web API
 - **.NET Worker Service** для фонового сервиса
 - **Entity Framework Core** для взаимодействия с базой данных
@@ -42,7 +42,9 @@
 
 ### Предварительные требования
 
-1. **.NET 8 SDK** и Aspire.
+1. **.NET 9 SDK** и Aspire.
+
+   Aspire устанавливается как дополнительный workload для .NET.
 
    ```bash
    dotnet workload install aspire
@@ -75,11 +77,19 @@
    npm install
    ```
 
-4. **Запуск всего приложения:**
+4. **Сборка всего приложения:**
+   Перейдите в корень проекта и соберите его:
+
+   ```bash
+   cd ..
+   dotnet build
+   ```
+
+5. **Запуск всего приложения:**
    Перейдите в папку проекта-оркестратора (`AppHost`) и запустите его:
 
    ```bash
-   cd ../MeteoriteTracker.AppHost
+   cd src/MeteoriteTracker.AppHost
    dotnet run
    ```
 
@@ -92,7 +102,7 @@
    - Соберет и запустит `Frontend`.
    - Откроет **Aspire Dashboard** в браузере, где вы сможете увидеть все запущенные сервисы, их логи и эндпоинты.
 
-5. Откройте в браузере URL-адрес `UI`, указанный в Aspire Dashboard.
+6. Откройте в браузере URL-адрес `UI`, указанный в Aspire Dashboard.
 
 ## Детали реализации
 
