@@ -1,3 +1,4 @@
+<!-- src/views/MeteoriteList.vue -->
 <template>
   <div>
     <div class="filters-panel">
@@ -62,6 +63,7 @@
                 sorting.sortDescending ? "▼" : "▲"
               }}</span>
             </th>
+            <th>Тип названия</th>
             <th @click="handleSort('recClass')" class="sortable">
               Класс
               <span v-if="sorting.sortBy === 'recClass'">{{
@@ -74,25 +76,30 @@
                 sorting.sortDescending ? "▼" : "▲"
               }}</span>
             </th>
+            <th>Статус падения</th>
             <th @click="handleSort('year')" class="sortable">
               Год
               <span v-if="sorting.sortBy === 'year'">{{
                 sorting.sortDescending ? "▼" : "▲"
               }}</span>
             </th>
-            <th>Статус</th>
+            <th>Широта</th>
+            <th>Долгота</th>
           </tr>
         </thead>
         <tbody>
           <tr v-if="data.length === 0">
-            <td colspan="5">Данные не найдены.</td>
+            <td colspan="8">Данные не найдены.</td>
           </tr>
           <tr v-for="meteorite in data" :key="meteorite.id">
             <td>{{ meteorite.name }}</td>
+            <td>{{ meteorite.nameType }}</td>
             <td>{{ meteorite.recClass }}</td>
             <td>{{ meteorite.mass?.toFixed(2) ?? "N/A" }}</td>
-            <td>{{ meteorite.year ?? "N/A" }}</td>
             <td>{{ meteorite.fall }}</td>
+            <td>{{ meteorite.year ?? "N/A" }}</td>
+            <td>{{ meteorite.latitude?.toFixed(6) ?? "N/A" }}</td>
+            <td>{{ meteorite.longitude?.toFixed(6) ?? "N/A" }}</td>
           </tr>
         </tbody>
       </table>
