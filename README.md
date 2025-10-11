@@ -42,7 +42,12 @@
 
 ### Предварительные требования
 
-1. **.NET 8 SDK** или выше.
+1. **.NET 8 SDK** и Aspire.
+
+   ```bash
+   dotnet workload install aspire
+   ```
+
 2. **Docker Desktop**, запущенный и работающий. Aspire использует его для запуска контейнеров с PostgreSQL и Redis.
 3. **Node.js и npm** для сборки и запуска фронтенд-приложения.
 
@@ -66,7 +71,7 @@
    Перейдите в папку с UI-проектом и установите зависимости:
 
    ```bash
-   cd src/meteorite-tracker-ui
+   cd meteorite-tracker-ui
    npm install
    ```
 
